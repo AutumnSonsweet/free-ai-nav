@@ -1,0 +1,48 @@
+/* An old-school link directory: Latin in Arial and Chinese in Song, as such sites were set. */
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body { background: #fff; color: #333; font: 14px/1.6 Arial, Helvetica, SimSun, "宋体", "Songti SC", serif; }
+a { color: #00c; text-decoration: none; }
+a:hover { color: #c00; text-decoration: underline; }
+.yh { font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif; }
+
+.bar { background: #f7f7f7; border-bottom: 1px solid #e0e0e0; font-size: 12px; }
+.bar div { display: flex; gap: 16px; justify-content: flex-end; margin: 0 auto; padding: 4px 12px; }
+.wrap { margin: 0 auto; padding: 0 12px 40px; }
+.bar div, .wrap { max-width: 880px; }
+.logo { display: flex; align-items: flex-end; gap: 14px; padding: 22px 0 12px; border-bottom: 3px solid #2b8a00; }
+.logo b { font-size: 42px; line-height: 1; font-weight: 700; color: #2b8a00; }
+.logo b i { font-style: normal; color: #f60; }
+.logo span { color: #777; padding-bottom: 4px; }
+.gg { margin: 14px 0; padding: 9px 14px; background: #fffbe6; border: 1px solid #f0d58c; line-height: 1.7; }
+.gg b { color: #c00; margin-right: 8px; }
+.box { border: 1px solid #b6d9a0; margin-top: 14px; }
+.box > h2 { margin: 0; padding: 6px 14px; background: #eaf6e1; border-bottom: 1px solid #b6d9a0; font-size: 15px; color: #2b6a00; }
+
+.grid { display: grid; grid-template-columns: repeat(5, 1fr); }
+.grid a { display: block; padding: 22px 6px 18px; text-align: center; border-right: 1px solid #e3efd9; }
+.grid a:last-child { border-right: 0; }
+.grid a:hover { background: #f6fbf2; text-decoration: none; }
+.grid img { display: block; margin: 0 auto 10px; }
+.grid b { display: block; font-size: 18px; line-height: 1.4; }
+.grid small { display: block; font-size: 12px; color: #777; }
+.grid em { display: inline-block; margin-top: 6px; font-style: normal; font-size: 12px; color: #c00; }
+.grid em s { color: #999; margin-right: 5px; }
+
+.rows { margin: 0; padding: 4px 14px; }
+.rows div { display: flex; gap: 0; padding: 9px 0; border-bottom: 1px dashed #d5d5d5; }
+.rows div:last-child { border-bottom: 0; }
+.rows dt { flex: none; width: 96px; font-weight: 700; color: #2b6a00; }
+.rows dd { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 22px; }
+.rows small { margin-left: 4px; padding: 0 3px; border: 1px solid #e3a72f; color: #b06d00; font-size: 11px; line-height: 14px; vertical-align: 1px; }
+.foot { margin-top: 22px; padding-top: 12px; border-top: 1px solid #e0e0e0; text-align: center; font-size: 12px; color: #777; }
+.foot b { color: #2b8a00; font-weight: 400; }
+.foot span { display: block; margin-top: 4px; }
+
+@media (max-width: 680px) {
+  .grid { grid-template-columns: repeat(2, 1fr); }
+  .grid a { border-bottom: 1px solid #e3efd9; }
+  .logo b { font-size: 32px; }
+  .logo span { display: none; }
+  .rows div { flex-direction: column; }
+}

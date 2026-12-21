@@ -1,0 +1,181 @@
+/* ChatGPT. Background rgb(252,252,252), text rgb(13,13,13), the font stack, the 52px top bar and
+   the 340px sidebar were measured on the real page at 1440 wide in 2026-12; other sizes are scaled
+   from public screenshots. */
+.gpt {
+  --gpt-font: ui-sans-serif, -apple-system, system-ui, "Segoe UI", Helvetica, "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+  --bg: rgb(252, 252, 252); --side: rgb(252, 252, 252); --ink: rgb(13, 13, 13); --ink-2: rgb(93, 93, 93); --ink-3: rgb(143, 143, 143); --side-ink: rgba(13, 13, 13, .8);
+  --line: rgba(13, 13, 13, .1); --hover: rgba(13, 13, 13, .05); --cur: rgba(13, 13, 13, .07); --fill: rgb(244, 244, 244);
+  --box: #fff; --box-shadow: 0 0 0 1px rgba(0, 0, 0, .04), 0 2px 8px rgba(0, 0, 0, .04), 0 4px 80px 8px rgba(0, 0, 0, .024); --send: rgb(13, 13, 13); --send-ink: #fff;
+  --work-send: rgb(44, 103, 197); --work-bubble: rgb(232, 243, 254); --work-bubble-ink: rgb(12, 39, 74);
+  --pop: #fff; --pill: rgb(244, 244, 244); --purple: rgb(74, 45, 156); --card: rgb(249, 249, 249); --err: rgb(185, 40, 40);
+  position: relative; display: flex; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font: 400 14px/20px var(--gpt-font); -webkit-font-smoothing: antialiased;
+}
+@media (prefers-color-scheme: dark) {
+  .gpt {
+    --bg: rgb(33, 33, 33); --side: rgb(24, 24, 24); --ink: rgb(236, 236, 236); --ink-2: rgb(175, 175, 175); --ink-3: rgb(143, 143, 143); --side-ink: rgba(236, 236, 236, .85);
+    --line: rgba(255, 255, 255, .1); --hover: rgba(255, 255, 255, .07); --cur: rgba(255, 255, 255, .1); --fill: rgb(48, 48, 48);
+    --box: rgb(48, 48, 48); --box-shadow: 0 0 0 1px rgba(255, 255, 255, .06); --send: #fff; --send-ink: rgb(13, 13, 13);
+    --work-bubble: rgb(26, 50, 82); --work-bubble-ink: rgb(214, 232, 255);
+    --pop: rgb(44, 44, 44); --pill: rgb(66, 66, 66); --purple: rgb(190, 170, 255); --card: rgb(23, 23, 23); --err: rgb(255, 138, 138);
+    color-scheme: dark;
+  }
+}
+:where(.gpt) button { font: inherit; color: inherit; cursor: pointer; }
+.gpt .ico { display: inline-flex; }
+
+/* Sidebar */
+.gpt-side { position: relative; display: flex; flex-direction: column; flex-shrink: 0; width: clamp(240px, var(--gpt-side-w, 340px), max(240px, min(520px, 100vw - 320px))); height: 100%; background: var(--side); border-right: 1px solid var(--line); }
+.gpt-side > .rs { right: -8px; }
+.gpt-panel > .rs { left: -8px; }
+.gpt { --rs-line: color-mix(in srgb, var(--ink) 25%, transparent); }
+.gpt-stop { display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; height: 52px; padding: 0 8px 0 6px; }
+.gpt-brand { display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 0 8px; border-radius: 10px; color: inherit; text-decoration: none; font-size: 20px; font-weight: 600; letter-spacing: -.01em; }
+.gpt-caret { flex-shrink: 0; }
+/* The search box over the page */
+.gpt-sd { --sd-width: 680px; --sd-height: 480px; --sd-dim: var(--ink-2); }
+.gpt-brand:hover, .gpt-ib:hover, .gpt-nav:hover, .gpt-chat:hover { background: var(--hover); }
+.gpt-stools { display: flex; gap: 2px; }
+.gpt-ib { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--ink-2); }
+.gpt-ib.s { width: 32px; height: 32px; border-radius: 8px; }
+/* Rows as measured: 318×35 at 1440, radius 8, padding 6/8/6/10 */
+.gpt-navs { padding: 8px 16px 0 6px; }
+.gpt-nav { display: flex; align-items: center; gap: 8px; width: 100%; height: 35px; padding: 0 8px 0 10px; border: 0; border-radius: 8px; background: transparent; color: var(--side-ink); text-align: left; font-size: 14px; }
+.gpt-nav.cur { background: var(--cur); }
+.gpt-recents { flex: 1; min-height: 0; overflow-y: auto; padding: 0 6px; scrollbar-color: var(--line) transparent; }
+.gpt-sec { padding: 22px 10px 8px; color: var(--ink-3); font-weight: 500; line-height: 18px; }
+.gpt-chat { height: 36px; padding: 0 10px; border-radius: 8px; color: var(--side-ink); line-height: 36px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; cursor: pointer; }
+.gpt-me { display: flex; align-items: center; gap: 10px; flex-shrink: 0; margin: 6px; padding: 8px 10px; border-radius: 10px; }
+.gpt-avatar { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--cur); font-size: 12px; font-weight: 600; }
+.gpt-who .s { font-size: 12px; line-height: 16px; color: var(--ink-3); }
+
+/* Main */
+.gpt-main { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; }
+.gpt-bar { position: relative; display: flex; align-items: center; justify-content: flex-end; flex-shrink: 0; height: 52px; padding: 0 10px; font-size: 16px; line-height: 24px; }
+.gpt-lead { display: none; align-items: center; gap: 2px; margin-right: auto; }
+.gpt-tabs { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); display: none; width: 226px; height: 36px; padding: 0; border-radius: 9999px; background: var(--fill); }
+.gpt-home .gpt-tabs { display: flex; }
+.gpt-tabs button { flex: 1; border: 0; border-radius: 9999px; background: transparent; color: var(--ink-2); font-size: 14px; line-height: 20px; font-weight: 500; }
+.gpt-tabs button.on { background: var(--box); color: var(--ink); font-weight: 500; box-shadow: 0 1px 3px rgba(0, 0, 0, .12), 0 0 0 1px rgba(13, 13, 13, .04); }
+.gpt-acts { display: flex; align-items: center; gap: 2px; }
+.gpt-home .gpt-acts .share { display: none; }
+.gpt-body { display: flex; flex: 1; min-height: 0; position: relative; }
+.gpt-center { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; }
+.gpt-scroll { flex: 1; min-height: 0; overflow-y: auto; scrollbar-color: var(--line) transparent; }
+.gpt-col { width: min(768px, 100% - 64px); margin: 0 auto; padding: 8px 0 32px; }
+.gpt-hero { display: none; margin: 0 24px 32px; font: 400 24px/1.2 var(--gpt-font); text-align: center; }
+.gpt-inputc { position: relative; flex-shrink: 0; width: min(768px, 100% - 64px); margin: 0 auto; }
+.gpt-foot { flex-shrink: 0; padding: 8px 16px; font-size: 12px; line-height: 16px; color: var(--ink-3); text-align: center; }
+.gpt-home .gpt-scroll { display: none; }
+.gpt-home .gpt-hero { display: block; margin-top: auto; }
+.gpt-home .gpt-inputc { width: min(768px, 100% - 64px); margin-bottom: auto; }
+.gpt-home .gpt-center { padding-bottom: 22vh; }
+.gpt-home .gpt-foot { position: absolute; left: 0; right: 0; bottom: 0; }
+
+/* Input */
+/* As measured: radius 26; the text 15 from the top and 18 from the side, buttons 8 from the edge */
+.gpt-input { display: flex; flex-direction: column; box-sizing: border-box; padding: 0 8px 8px; border-radius: 26px; background: var(--box); box-shadow: var(--box-shadow); cursor: text; }
+.gpt-input textarea { display: block; box-sizing: content-box; width: auto; height: 26px; max-height: 208px; margin: 0; padding: 15px 10px 16px; border: 0; outline: 0; resize: none; background: transparent; color: var(--ink); font: 400 16px/26px var(--gpt-font); }
+.gpt-home .gpt-input textarea { min-height: 52px; }
+.gpt-ib.s:hover { background: var(--hover); }
+.gpt-input textarea::placeholder { color: var(--ink-2); }
+.gpt-frow { display: flex; align-items: center; gap: 6px; }
+.gpt-frow .plus { border-radius: 50%; color: var(--ink); margin-left: -2px; }
+.gpt-gap { flex: 1; }
+/* The model and its level, the level grey, as on chatgpt.com (16/26, padding 0 12 0 14) */
+.gpt-effort { display: inline-flex; align-items: center; gap: 4px; min-width: 0; max-width: 60%; height: 36px; padding: 0 12px 0 14px; border: 1px solid transparent; border-radius: 9999px; background: var(--pill); color: var(--ink); font-size: 16px; line-height: 26px; white-space: nowrap; }
+.gpt-effort > span:first-child { overflow: hidden; text-overflow: ellipsis; }
+.gpt-effort .lv { flex-shrink: 0; color: var(--ink-3); }
+.gpt-frow .gpt-ib { border-radius: 50%; color: var(--ink); }
+.gpt-send { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: var(--send); color: var(--send-ink); }
+.gpt-work .gpt-send { background: var(--work-send); color: #fff; }
+
+/* Effort popover: below the input on the empty page, above it in a chat */
+.gpt-pop { display: none; position: absolute; z-index: 7; right: 96px; bottom: calc(100% - 4px); box-sizing: border-box; width: 284px; max-width: calc(100% - 16px); padding: 12px; border-radius: 20px; background: var(--pop); box-shadow: 0 8px 28px rgba(0, 0, 0, .14), 0 0 0 1px rgba(13, 13, 13, .08); }
+.gpt-home .gpt-pop { top: calc(100% - 4px); bottom: auto; }
+.gpt-pop.open { display: block; }
+.gpt-poph { display: flex; align-items: flex-start; justify-content: space-between; color: var(--ink-3); }
+.gpt-popt { text-align: center; }
+.gpt-popt .e { font-size: 16px; line-height: 22px; font-weight: 500; color: var(--purple); }
+.gpt-popt .m { display: inline-flex; align-items: center; gap: 2px; font-size: 13px; line-height: 18px; color: var(--ink-2); }
+.gpt-track { position: relative; height: 24px; margin-top: 12px; border-radius: 12px; cursor: pointer; background:
+  radial-gradient(1.5px 1.5px at 12% 40%, #fff, transparent), radial-gradient(1px 1px at 22% 70%, #fff, transparent), radial-gradient(1.5px 1.5px at 38% 30%, #fff, transparent),
+  radial-gradient(1px 1px at 51% 62%, #fff, transparent), radial-gradient(1.5px 1.5px at 64% 35%, #fff, transparent), radial-gradient(1px 1px at 76% 66%, #fff, transparent), radial-gradient(1.5px 1.5px at 86% 45%, #fff, transparent),
+  linear-gradient(90deg, rgb(38, 22, 92), rgb(106, 74, 178) 55%, rgb(58, 34, 120)); }
+.gpt-track i { position: absolute; right: -1px; top: -1px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #fff; color: rgb(74, 45, 156); font: 600 15px/1 var(--gpt-font); box-shadow: 0 1px 4px rgba(0, 0, 0, .3); }
+.gpt-track.nudge i { animation: gpt-nudge .5s ease; }
+@keyframes gpt-nudge { 35% { transform: translateX(-16px); } 100% { transform: none; } }
+.gpt-locked { display: none; margin-top: 10px; font-size: 12px; line-height: 16px; color: var(--ink-2); }
+.gpt-pop.told .gpt-locked { display: block; }
+
+/* Messages */
+.gpt-user { display: flex; justify-content: flex-end; margin: 20px 0; }
+.gpt-bubble { max-width: 70%; padding: 10px 16px; border-radius: 18px; background: var(--fill); font: 400 16px/26px var(--gpt-font); white-space: pre-wrap; overflow-wrap: anywhere; }
+.gpt-work .gpt-bubble { border-radius: 22px; background: var(--work-bubble); color: var(--work-bubble-ink); }
+.gpt-msg { margin: 0 0 20px; }
+.gpt-line[hidden] { display: none; }
+/* Until the thinking starts: a dot that breathes, on the line its heading will take */
+.gpt-dot { display: flex; align-items: center; height: 24px; }
+.gpt-dot::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--ink); animation: gpt-dot 1.4s ease-in-out infinite; }
+@keyframes gpt-dot { 0%, 100% { transform: scale(.75); opacity: .7; } 50% { transform: none; opacity: 1; } }
+.gpt-line { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; padding: 0; border: 0; background: transparent; color: var(--ink-2); font: 400 16px/24px var(--gpt-font); text-align: left; }
+.gpt-line > span:first-child { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.gpt-line:hover { color: var(--ink); }
+.gpt-linechev { color: var(--ink-3); }
+/* As on chatgpt.com: a whitish band sweeps left to right over the grey words, 2 s ease */
+.gpt-shimmer { color: transparent; background: linear-gradient(to right, var(--ink-3) 0%, #ffffffbf 40%, #ffffffbf 60%, var(--ink-3) 100%) -100% 0 / 50% 200% no-repeat var(--ink-3); -webkit-background-clip: text; background-clip: text; animation: gpt-shimmer 2s ease infinite; }
+@keyframes gpt-shimmer { from { background-position: -100% 0; } to { background-position: 250% 0; } }
+.gpt-answer { font: 400 16px/28px var(--gpt-font); transition: opacity .8s; }
+.gpt-answer.retract { opacity: 0; }
+.gpt-msgacts { display: flex; gap: 2px; margin: 4px 0 0 -6px; }
+/* Under the user's message: copy it, on hover */
+.gpt-uacts { display: flex; justify-content: flex-end; margin: -16px 0 12px; opacity: 0; transition: opacity .15s; }
+.gpt-user:hover + .gpt-uacts, .gpt-uacts:hover, .gpt-uacts:focus-within { opacity: 1; }
+@media (hover: none) { .gpt-uacts { opacity: 1; } }
+
+/* The activity panel on the right */
+.gpt-panel { position: relative; display: none; flex-direction: column; flex-shrink: 0; width: clamp(280px, var(--gpt-panel-w, 322px), 560px); min-height: 0; border-left: 1px solid var(--line); background: var(--bg); }
+.gpt-panel-open .gpt-panel { display: flex; }
+.gpt-turn { display: contents; }
+.gpt-phd { display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; height: 40px; padding: 0 4px 0 16px; }
+.gpt-ptitle { font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.gpt-pscroll { flex: 1; min-height: 0; overflow-y: auto; padding: 6px 16px 24px 14px; scrollbar-color: var(--line) transparent; }
+.gpt-step { display: flex; gap: 6px; margin-bottom: 14px; font-size: 13px; line-height: 20px; }
+.gpt-sico { flex-shrink: 0; width: 14px; height: 20px; align-items: center; color: var(--ink-2); }
+.gpt-sbody { flex: 1; min-width: 0; }
+.gpt-stitle { font-weight: 600; }
+.gpt-step p { margin: 2px 0 0; color: var(--ink-2); }
+.gpt-ttitle { overflow-wrap: anywhere; }
+.gpt-card { margin-top: 6px; padding: 8px 10px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); }
+.gpt-card code { display: block; font: 12px/18px ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.gpt-card code.o { margin-top: 4px; color: var(--ink-2); }
+.gpt-step.glitch { color: var(--err); }
+.gpt-fold { margin-bottom: 14px; font-size: 13px; color: var(--ink-3); }
+
+@media (prefers-reduced-motion: reduce) { .gpt-dot::before { animation: none; } .gpt-shimmer { animation: none; color: var(--ink-2); background: none; } }
+@media (max-width: 1179px) {
+  /* Over the conversation, down to the top of the input */
+  .gpt-panel { position: absolute; z-index: 6; top: 0; right: 0; bottom: var(--gpt-under, 0px); width: min(var(--gpt-panel-w, 360px), 100% - 48px); border-bottom: 1px solid var(--line); border-radius: 0 0 0 16px; box-shadow: -8px 0 24px rgba(0, 0, 0, .12); }
+}
+/* The sidebar collapsed on a wide window; on a narrow one, a drawer */
+@media (min-width: 768px) {
+  .side-shut .gpt-side { display: none; }
+  .side-shut .gpt-lead { display: flex; }
+}
+@media (max-width: 767px) {
+  .gpt-lead { display: flex; }
+  .gpt-side > .rs { display: none; }
+  .gpt-side { position: absolute; z-index: 31; top: 0; bottom: 0; left: 0; width: min(340px, calc(100vw - 48px)); transform: translateX(-100%); visibility: hidden; transition: transform .2s ease, visibility 0s .2s; }
+  .side-open .gpt-side { transform: none; visibility: visible; transition: transform .2s ease; }
+  .gpt-home .gpt-inputc, .gpt-inputc, .gpt-col { width: calc(100% - 24px); }
+  .gpt-pop { right: 8px; }
+  .gpt-hero { font-size: 24px; line-height: 30px; }
+}
+@media (max-width: 479px) { .gpt-tabs { width: 176px; } }
+
+/* Saved chats, menus and the model picker */
+.gpt { --menu-bg: var(--pop); --menu-ink: var(--ink); --menu-hover: var(--hover); --menu-line: var(--line); --menu-danger: var(--err); --menu-radius: 16px; }
+.gpt-chat.cur { background: var(--cur); }
+.gpt-me { cursor: pointer; }
+.gpt-me:hover { background: var(--hover); }
+.gpt-popt .m { padding: 0; border: 0; background: transparent; }
+.gpt-popt .m:hover { color: var(--ink); }

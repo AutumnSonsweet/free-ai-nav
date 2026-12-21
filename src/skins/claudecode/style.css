@@ -1,0 +1,153 @@
+/* Claude Code: a terminal. Its colours are in ./themes.css. */
+.cc { display: flex; flex-direction: column; height: 100%; background: var(--bg); color: var(--fg); font: 14px/1.5 "Cascadia Mono", "Cascadia Code", "JetBrains Mono", Consolas, "Sarasa Mono SC", "Microsoft YaHei UI", monospace; }
+.cc-main { position: relative; flex: 1; min-height: 0; }
+.cc-scroll { height: 100%; overflow: auto; padding: 14px 16px 12px; cursor: text; scrollbar-color: var(--scroll) transparent; }
+.cc button { padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.cc [hidden] { display: none; }
+.cc-dim { color: var(--inactive); }
+.cc-claude { color: var(--claude); }
+
+/* ---- The conversation ---- */
+.cc-welcome { display: flex; gap: 14px; align-items: center; margin-bottom: 4px; white-space: pre-wrap; }
+.cc-mark { flex-shrink: 0; width: 54px; height: 54px; }
+.cc-out > div, .cc-block > div, .cc-queue > div { white-space: pre-wrap; overflow-wrap: anywhere; }
+/* A line too long for the window wraps under its text, not under its mark, as in a terminal. */
+.cc-say, .cc-tool, .cc-draft { padding-left: 2ch; text-indent: -2ch; }
+.cc-res, .cc-err { padding-left: 5ch; text-indent: -5ch; }
+.cc-minus, .cc-plus { padding-left: 9ch; text-indent: -9ch; }
+.cc-user { margin: 14px -16px 10px; padding: 0 16px 0 calc(16px + 2ch); background: var(--user-bg); color: var(--user); text-indent: -2ch; }
+.cc-shell { background: var(--bash-bg); }
+.cc-bang { color: var(--bash); }
+.cc-say, .cc-tool, .cc-rule, .cc-draft { margin-top: 10px; }
+.cc-hook { display: inline-block; width: 5ch; text-indent: 0; white-space: pre; }
+.cc-ok { color: var(--success); }
+.cc-no, .cc-err { color: var(--error); }
+.cc-res { color: var(--output); }
+.cc-minus { background: var(--removed-bg); color: var(--removed); }
+.cc-plus { background: var(--added-bg); color: var(--added); }
+.cc-rule { color: var(--inactive); text-align: center; cursor: pointer; }
+.cc-draft.retract { text-decoration: line-through; color: var(--subtle); }
+.cc-warn { margin-top: 6px; color: var(--warning); }
+/* Output past the first lines: put away, until verbose output is on or in the transcript. */
+.cc-rest { display: none; }
+.cc .cc-expand { display: block; color: var(--inactive); text-indent: 0; }
+.cc-verbose .cc-rest, .cc-full-text .cc-rest { display: inline; }
+.cc-verbose .cc-expand, .cc-full-text .cc-expand { display: none; }
+
+/* ---- The spinner ---- */
+.cc-spin { margin: 14px 0 0; min-height: 1.5em; white-space: pre-wrap; }
+.cc-tipline { margin-bottom: 10px; padding-left: 5ch; text-indent: -5ch; white-space: pre-wrap; }
+.cc-star, .cc-verb { color: var(--claude); }
+/* The verb under a lighter band that sweeps across it */
+.cc-verb { background: linear-gradient(90deg, var(--claude) 40%, var(--shimmer) 50%, var(--claude) 60%) 100% 0 / 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: cc-shimmer 2s linear infinite; }
+@keyframes cc-shimmer { to { background-position: 0 0; } }
+.cc-still .cc-verb { animation: none; background: none; color: var(--claude); }
+@media (prefers-reduced-motion: reduce) { .cc-verb { animation: none; background: none; color: var(--claude); } }
+.cc-queued { margin: 0 -16px 4px; color: var(--subtle); }
+
+/* ---- The prompt ---- */
+.cc-input { position: relative; display: flex; gap: 8px; border: solid var(--border); border-width: 1px 0; padding: 4px 0; }
+.cc-shelling { border-color: var(--bash); }
+.cc-shelling .cc-prompt { color: var(--bash); }
+.cc-prompt { color: var(--inactive); }
+.cc-field { position: relative; display: block; flex: 1; min-width: 0; }
+.cc-input textarea, .cc-over { width: 100%; padding: 0; border: 0; font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+.cc-input textarea { display: block; max-height: 40vh; outline: 0; background: transparent; color: inherit; caret-color: var(--fg); resize: none; overflow: auto; scrollbar-width: none; }
+.cc-input textarea::placeholder { color: var(--subtle); white-space: nowrap; }
+.cc-over { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.cc-measure { visibility: hidden; }
+.cc-ghost { color: var(--subtle); }
+.cc-name { position: absolute; top: -0.8em; right: 0; max-width: 60%; padding: 0 6px; background: var(--bg); color: var(--inactive); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cc-name:empty { display: none; }
+.cc-hint { display: flex; justify-content: space-between; gap: 16px; padding: 2px 2px 0; color: var(--inactive); }
+.cc-search { display: flex; gap: 0; padding: 2px 2px 0; white-space: pre; }
+.cc-search input { flex: 1; min-width: 0; padding: 0; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; }
+.cc-menu { max-height: 15em; padding: 2px 2px 0; overflow: auto; scrollbar-color: var(--scroll) transparent; }
+.cc-menu:empty { display: none; }
+.cc .cc-cmd { display: block; width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: pre; }
+.cc-cmd:hover { color: var(--claude); }
+/* The row Enter or Tab takes */
+.cc-cmd.on, .cc-cmd.on .cc-dim { color: var(--suggestion); }
+.cc-shortcuts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 26em), 1fr)); column-gap: 2ch; }
+.cc-mode { cursor: pointer; }
+.cc-default { color: var(--inactive); }
+.cc-acceptEdits { color: var(--accept); }
+.cc-plan { color: var(--plan); }
+.cc-auto { color: var(--warning); }
+
+/* ---- Dialogs ---- */
+.cc-dialog { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--bg); outline: 0; border-top: 1px solid var(--suggestion); }
+.cc-panel { flex: 1; min-height: 0; padding: 10px 16px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; scrollbar-color: var(--scroll) transparent; }
+.cc-title { color: var(--suggestion); font-weight: 700; }
+.cc-foot { display: flex; flex-wrap: wrap; gap: 2px 2ch; padding: 6px 16px 10px; color: var(--inactive); }
+.cc-tip b { color: var(--fg); font-weight: 400; }
+.cc-tip:hover, .cc-tip:hover b { color: var(--claude); }
+.cc .cc-row { display: block; width: 100%; padding-left: 2ch; text-indent: -2ch; white-space: pre-wrap; overflow-wrap: anywhere; }
+.cc-row:hover { background: var(--user-bg); }
+.cc-row.on, .cc-row.on .cc-value { color: var(--suggestion); }
+.cc-sub { display: block; text-indent: 0; color: var(--inactive); }
+.cc-sure { color: var(--error); }
+.cc-value { color: var(--inactive); }
+.cc-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 1ch; }
+.cc .cc-tab { padding: 0 1ch; }
+.cc-tab:hover { background: var(--user-bg); }
+.cc .cc-tab.on { background: var(--suggestion); color: var(--bg); font-weight: 700; }
+.cc-pair { display: flex; gap: 1ch; }
+.cc-pair b { flex: 0 0 23ch; font-weight: 400; color: var(--inactive); }
+.cc-pair span { min-width: 0; }
+.cc-field-box { width: 100%; padding: 3px 8px; border: 1px solid var(--border); outline: 0; background: transparent; color: inherit; font: inherit; }
+.cc-field-box:focus { border-color: var(--suggestion); }
+.cc-naming { margin-top: 8px; }
+.cc-quote { padding-left: 1ch; border-left: 2px solid var(--border); color: var(--user); }
+.cc-sample { max-width: 48ch; padding: 4px 0; border: dashed var(--border); border-width: 1px 0; }
+.cc-sample > div { padding: 0; text-indent: 0; }
+/* /effort: five stops on a line */
+.cc-ends, .cc-slider { display: flex; max-width: 50ch; }
+.cc-ends { justify-content: space-between; }
+.cc .cc-stop { flex: 1; text-align: center; }
+.cc-stop span { display: block; color: var(--inactive); }
+.cc-stop:hover span, .cc-stop.on span { color: var(--suggestion); }
+/* /usage and /stats */
+.cc-meter { display: flex; gap: 1ch; align-items: center; }
+.cc-bar { flex: 0 1 40ch; height: 1em; background: var(--meter-bg); }
+.cc-full { display: block; height: 100%; background: var(--meter); }
+.cc-heat { white-space: pre; overflow-x: auto; color: var(--success); }
+/* /context */
+.cc-context { display: inline-flex; flex-wrap: wrap; gap: 12px 4ch; vertical-align: top; text-indent: 0; white-space: normal; }
+.cc-grid { display: grid; grid-template-columns: repeat(10, 2ch); align-self: start; font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", "Apple Symbols", monospace; }
+.cc-cell { width: 2ch; text-align: center; }
+.cc-files { flex-basis: 100%; }
+.cc-of-system { color: var(--inactive); }
+.cc-of-tools { color: var(--claude); }
+.cc-of-memory { color: var(--warning); }
+.cc-of-messages { color: var(--accept); }
+.cc-of-free, .cc-of-buffer { color: var(--subtle); }
+/* The transcript, and the editor */
+.cc-dialog:has(.cc-full-text) .cc-panel, .cc-editing { display: flex; flex-direction: column; overflow: hidden; }
+.cc-dialog:has(.cc-full-text) .cc-panel { padding: 0; }
+.cc-full-text { flex: 1; min-height: 0; padding: 0 16px 10px; overflow: auto; scrollbar-color: var(--scroll) transparent; }
+.cc-full-text .cc-err { white-space: pre-wrap; }
+.cc-block { position: relative; }
+.cc-when { float: right; margin-left: 2ch; }
+.cc-editing { padding: 0; }
+.cc-nano { display: flex; justify-content: space-between; gap: 2ch; padding: 0 16px; background: var(--fg); color: var(--bg); }
+.cc-nano span:last-child { min-width: 8ch; text-align: right; }
+.cc-editor { flex: 1; min-height: 0; padding: 4px 16px; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; resize: none; }
+.cc-nano-line { min-height: 1.5em; text-align: center; }
+
+/* ---- The keys a phone's keyboard lacks, as terminal apps add above it ---- */
+.cc-keys { display: none; gap: 6px; padding: 8px 16px; }
+.cc .cc-key { flex: 1; height: 40px; border: 1px solid var(--scroll); border-radius: 6px; background: var(--user-bg); text-align: center; }
+.cc .cc-key:active { background: var(--press); }
+@media (max-width: 520px), (pointer: coarse) {
+  .cc-keys { display: flex; }
+  /* 16px keeps phones from zooming in on the input */
+  .cc-input textarea, .cc-over, .cc-search input, .cc-field-box, .cc-editor { font-size: 16px; }
+  /* Room for a finger */
+  .cc .cc-row, .cc .cc-tab, .cc .cc-tip { padding-top: 7px; padding-bottom: 7px; }
+}
+@media (max-width: 520px) {
+  .cc { font-size: 12.5px; }
+  .cc-hint span:last-child:not(.cc-dim) { display: none; }
+  .cc-pair b { flex-basis: 16ch; }
+}

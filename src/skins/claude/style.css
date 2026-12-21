@@ -1,0 +1,156 @@
+/* Claude (claude.ai). White page and grey sidebar as measured in 2026-12 (the paper colours stay in
+   dark), sans-serif interface, serif greeting and replies, clay accent. With no official font files
+   the serif falls back to Georgia, and Chinese to YaHei as on claude.ai: its chain has no Song face
+   Windows has. */
+.cl {
+  --cl-sans: "Anthropic Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --cl-serif: "Anthropic Serif", Georgia, "Times New Roman", "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", "PingFang SC", "Microsoft YaHei", serif;
+  --bg: #fff; --side: rgb(250, 250, 250); --ink: rgba(0, 0, 0, .9); --ink-2: rgba(0, 0, 0, .9); --ink-3: rgba(0, 0, 0, .6);
+  --line: rgba(0, 0, 0, .12); --line-2: rgba(0, 0, 0, .3); --hover: rgba(0, 0, 0, .05); --bubble: rgb(244, 244, 244);
+  --box: #fff; --box-shadow: 0 4px 20px rgba(0, 0, 0, .035), 0 0 0 1px rgba(0, 0, 0, .12); --clay: rgb(201, 100, 66); --clay-2: rgb(217, 119, 87);
+  /* The shimmer's band: the grey text mixed 30% with white, as on claude.ai */
+  --peak: color-mix(in srgb, var(--ink-3) 30%, white);
+  --blue: rgb(44, 132, 219); --blue-bg: rgba(44, 132, 219, .1); --err: rgb(181, 51, 51);
+  position: relative; display: flex; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font: 400 14px/20px var(--cl-sans); -webkit-font-smoothing: antialiased;
+}
+@media (prefers-color-scheme: dark) {
+  .cl {
+    --bg: rgb(31, 30, 29); --side: rgb(38, 38, 36); --ink: rgb(250, 249, 245); --ink-2: rgb(194, 192, 182); --ink-3: rgb(156, 154, 146);
+    --line: rgba(222, 220, 209, .15); --line-2: rgba(222, 220, 209, .3); --hover: rgba(222, 220, 209, .08); --bubble: rgb(20, 20, 19);
+    --box: rgb(48, 48, 46); --box-shadow: 0 4px 20px rgba(0, 0, 0, .1), 0 0 0 .5px rgba(222, 220, 209, .15); --blue: rgb(107, 163, 232); --blue-bg: rgba(107, 163, 232, .15); --err: rgb(232, 120, 120);
+    --peak: var(--ink);
+    color-scheme: dark;
+  }
+}
+:where(.cl) button { font: inherit; color: inherit; cursor: pointer; }
+.cl .ico { display: inline-flex; }
+
+/* Sidebar */
+.cl-side { position: relative; display: flex; flex-direction: column; flex-shrink: 0; width: clamp(232px, var(--cl-side-w, 288px), 420px); height: 100%; background: var(--side); border-right: .5px solid var(--line); }
+/* The width handle: 9px across the edge, as on claude.ai */
+.cl-side > .rs { --rs-w: 9px; right: -5px; }
+.cl { --rs-line: var(--line-2); }
+.cl-peek { display: none; }
+.cl-stop { display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; height: 48px; padding: 0 10px 0 8px; }
+.cl-brandrow { display: flex; align-items: center; gap: 2px; }
+.cl-brand { font: 500 21px/28px var(--cl-serif); letter-spacing: -.01em; color: var(--ink-2); text-decoration: none; }
+.cl-seg { display: flex; padding: 2px; border-radius: 8px; background: var(--hover); }
+.cl-seg button { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 26px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--ink-3); }
+.cl-seg button.on { background: var(--box); color: var(--ink); box-shadow: 0 0 0 .5px var(--line); }
+.cl-new { display: flex; align-items: center; gap: 10px; width: 100%; height: 32px; margin-bottom: 8px; padding: 0 4px 0 8px; border: 0; border-radius: 8px; background: var(--hover); text-align: left; font-size: 14px; }
+.cl-new .r { margin-left: auto; color: var(--ink-3); }
+.cl-new:hover { background: var(--line); }
+.cl-ib { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--ink-2); }
+.cl-ib:hover, .cl-nav:hover, .cl-chat:hover, .cl-model:hover { background: var(--hover); }
+.cl-navs { padding: 4px 8px 0; }
+/* Rows as measured: 32 high, radius 8, padding 0 4 0 8, 14/21 */
+.cl-nav { display: flex; align-items: center; gap: 12px; width: 100%; height: 32px; padding: 0 4px 0 8px; border: 0; border-radius: 8px; background: transparent; text-align: left; font-size: 14px; line-height: 21px; }
+.cl-nav .ico { width: 20px; justify-content: center; color: var(--ink-2); }
+.cl-nav.head { color: var(--ink-3); font-size: 12px; line-height: 20px; font-weight: 520; }
+.cl-low { flex-shrink: 0; padding: 8px; color: var(--ink-2); }
+.cl-recents { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 8px 0; scrollbar-color: var(--line) transparent; }
+.cl-chat { height: 32px; padding: 0 8px 0 40px; border-radius: 8px; line-height: 32px; color: var(--ink-2); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; cursor: pointer; }
+.cl-chat.all { color: var(--ink-3); }
+.cl-me { display: flex; align-items: center; gap: 12px; flex-shrink: 0; padding: 4px 16px 12px; }
+.cl-avatar { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--ink-2); color: var(--bg); font-size: 11px; font-weight: 600; }
+.cl-who { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.cl-who .s { color: var(--ink-3); }
+
+/* Main */
+.cl-main { position: relative; display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; }
+.cl-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-shrink: 0; height: 45px; padding: 0 12px 0 16px; }
+.cl-title { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; }
+.cl-lead { display: none; align-items: center; gap: 2px; flex-shrink: 0; margin-left: -6px; }
+.cl-lead + .cl-title { margin-right: auto; }
+.cl-scroll { flex: 1; min-height: 0; overflow-y: auto; scrollbar-color: var(--line) transparent; }
+.cl-col { width: min(736px, 100% - 48px); margin: 0 auto; padding: 8px 0 40px; }
+.cl-greet { display: none; align-items: center; justify-content: center; gap: 14px; margin: 0 24px 24px; font: 330 38px/47.5px var(--cl-serif); color: var(--ink-2); text-align: center; }
+.cl-spark { color: var(--clay-2); font: 400 34px/1 "Segoe UI Symbol", "Apple Symbols", sans-serif; }
+.cl-inputc { flex-shrink: 0; width: min(736px, 100% - 48px); margin: 0 auto; }
+.cl-foot { flex-shrink: 0; padding: 8px 16px 10px; font-size: 12px; line-height: 16px; color: var(--ink-3); text-align: center; }
+.cl-home .cl-scroll { display: none; }
+.cl-home .cl-greet { display: flex; margin-top: auto; }
+.cl-home .cl-inputc { width: min(656px, 100% - 48px); margin-bottom: auto; }
+.cl-home .cl-main { padding-bottom: 20vh; }
+.cl-home .cl-foot { position: absolute; left: 0; right: 0; bottom: 0; }
+
+/* Input */
+/* As measured: radius 14, padding 8, text 15/21 from 16 in and 11 down, buttons 28 */
+.cl-input { display: flex; flex-direction: column; gap: 6px; box-sizing: border-box; padding: 8px; border-radius: 14px; background: var(--box); box-shadow: var(--box-shadow); cursor: text; }
+.cl-input textarea { display: block; box-sizing: content-box; width: auto; height: 21px; max-height: 252px; margin: 0; padding: 3px 8px 0; border: 0; outline: 0; resize: none; background: transparent; color: var(--ink); font: 400 15px/21px var(--cl-sans); }
+.cl-home .cl-input textarea { min-height: 47px; }
+.cl-frow .cl-ib { width: 28px; height: 28px; border-radius: 8px; }
+.cl-input textarea::placeholder { color: var(--ink-3); }
+.cl-frow { display: flex; align-items: center; gap: 8px; }
+.cl-frow .plus { color: var(--ink); }
+.cl-gap { flex: 1; }
+.cl-under { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 0; }
+.cl-under-r { display: flex; align-items: center; gap: 2px; }
+.cl-proj, .cl-model { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; font-size: 14px; }
+.cl-proj:hover { background: var(--hover); }
+.cl-proj .ico, .cl-model .e { color: var(--ink-3); }
+.cl-send { display: inline-flex; align-items: center; justify-content: center; gap: 2px; flex-shrink: 0; min-width: 28px; height: 28px; padding: 0 4px; border: 0; border-radius: 8px; background: transparent; color: var(--ink-2); }
+.cl-send.idle:hover { background: var(--hover); }
+.cl-send.send, .cl-send.stop { width: 28px; padding: 0; background: var(--clay); color: #fff; }
+
+/* Messages */
+.cl-user { display: flex; justify-content: flex-end; margin: 16px 0 20px; }
+.cl-bubble { max-width: 85%; padding: 10px 16px; border-radius: 12px; background: var(--bubble); font: 400 16px/24px var(--cl-sans); white-space: pre-wrap; overflow-wrap: anywhere; }
+.cl-msg { margin: 0 0 16px; }
+.cl-think { margin-bottom: 12px; border: .5px solid var(--line); border-radius: 10px; }
+.cl-thead { display: flex; align-items: center; gap: 8px; width: 100%; height: 40px; padding: 0 12px; border: 0; background: transparent; color: var(--ink-3); font-size: 14px; text-align: left; }
+.cl-thead:hover { color: var(--ink-2); }
+.cl-ttext { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.cl-tchev { transition: transform .2s; }
+.cl-think.open .cl-tchev { transform: rotate(180deg); }
+/* As on claude.ai: one sweep of a lighter band every 3 s, still at both ends (0–15%, 85–100%) */
+.cl-shimmer { color: transparent; background: linear-gradient(120deg, var(--ink-3) 37.5%, var(--peak) 50%, var(--ink-3) 62.5%) 83.333% 0 / 300% 100%; -webkit-background-clip: text; background-clip: text; animation: cl-shimmer 3s linear infinite; }
+@keyframes cl-shimmer {
+  0%, 15% { background-position: 83.333% 0; animation-timing-function: cubic-bezier(.714, .121, .211, .888); }
+  85%, 100% { background-position: 16.667% 0; }
+}
+.cl-tbody { display: none; max-height: 318px; overflow-y: auto; padding: 2px 14px 12px 36px; border-top: .5px solid var(--line); color: var(--ink-3); font-size: 14px; line-height: 22px; scrollbar-color: var(--line) transparent; }
+.cl-think.open .cl-tbody { display: block; }
+.cl-think.open .cl-tbody:empty { display: none; }
+.cl-tbody p { margin: 10px 0 0; }
+.cl-tool { display: flex; align-items: center; gap: 8px; margin: 8px 0 0 -24px; font-size: 13px; line-height: 20px; }
+.cl-tico { flex-shrink: 0; color: var(--ink-3); }
+.cl-tool .a { flex-shrink: 0; color: var(--ink-2); }
+.cl-tool .b { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 12.5px; }
+.cl-tool .c { flex-shrink: 0; margin-left: auto; padding-left: 8px; }
+.cl-notice { margin: 10px 0 0; padding: 4px 10px; border-radius: 6px; background: var(--hover); font-size: 13px; }
+.cl-glitch { margin: 8px 0 0; font-size: 13px; color: var(--err); }
+.cl-answer { font: 400 16px/1.7 var(--cl-serif); transition: opacity .8s; }
+.cl-answer.retract { opacity: 0; }
+.cl-answer.stopped { font: 400 14px/20px var(--cl-sans); color: var(--ink-3); }
+.cl-live { display: inline-block; margin-top: 10px; color: var(--clay-2); font: 400 26px/1 "Segoe UI Symbol", "Apple Symbols", sans-serif; animation: cl-live 2.8s ease-in-out infinite; transform-origin: 50% 54%; }
+@keyframes cl-live { 0%, 100% { transform: rotate(0) scale(.86); } 50% { transform: rotate(120deg) scale(1.06); } }
+.cl-msgacts { display: flex; gap: 2px; margin: 6px 0 0 -6px; }
+
+@media (prefers-reduced-motion: reduce) { .cl-shimmer { animation: none; color: var(--ink-3); background: none; } .cl-live { animation: none; } }
+/* The sidebar collapsed on a wide window; on a narrow one, a drawer */
+@media (min-width: 900px) {
+  .side-shut .cl-side { display: none; }
+  .side-shut .cl-lead { display: flex; }
+  /* Collapsed: the left edge brings it out over the page, until the mouse leaves it */
+  .side-shut .cl-peek { display: block; position: absolute; z-index: 32; top: 0; bottom: 0; left: 0; width: 10px; }
+  .side-shut.cl-peeked .cl-side { display: flex; position: absolute; z-index: 33; top: 8px; bottom: 8px; left: 8px; border: .5px solid var(--line); border-radius: 12px; box-shadow: 0 8px 28px rgba(0, 0, 0, .14); overflow: hidden; animation: cl-peek .2s cubic-bezier(.32, .72, 0, 1); }
+  .side-shut.cl-peeked .cl-side > .rs { display: none; }
+}
+@keyframes cl-peek { from { opacity: 0; transform: translateX(-12px); } }
+@media (prefers-reduced-motion: reduce) { .side-shut.cl-peeked .cl-side { animation: none; } }
+@media (max-width: 899px) {
+  .cl-lead { display: flex; }
+  .cl-side > .rs { display: none; }
+  .cl-side { position: absolute; z-index: 31; top: 0; bottom: 0; left: 0; width: min(288px, calc(100vw - 48px)); transform: translateX(-100%); visibility: hidden; transition: transform .2s ease, visibility 0s .2s; }
+  .side-open .cl-side { transform: none; visibility: visible; transition: transform .2s ease; }
+  .cl-greet { font-size: 30px; line-height: 44px; }
+  .cl-spark { font-size: 26px; }
+}
+
+/* Saved chats, menus, the model picker and the brand mark */
+.cl-sd { --sd-width: 600px; --sd-height: 460px; --sd-dim: var(--ink-3); }
+.cl { --menu-bg: var(--box); --menu-ink: var(--ink); --menu-hover: var(--hover); --menu-line: var(--line); --menu-danger: var(--err); --menu-radius: 12px; }
+.cl-chat.cur { background: var(--hover); color: var(--ink); }
+.cl-me { cursor: pointer; }
+.cl-spark img, .cl-live img { display: block; width: 1em; height: 1em; }

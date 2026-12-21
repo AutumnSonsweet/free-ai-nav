@@ -1,0 +1,49 @@
+/* The terminal's colours, by theme. The names follow the colour tokens of the CLI's themes. The
+   colorblind-friendly ones tell added from removed in blue and red; the ANSI ones keep to the
+   sixteen colours of a terminal. */
+.cc {
+  color-scheme: dark;
+  --bg: #1a1a19; --fg: #e4e2db; --inactive: #8a8880; --subtle: #6b6962; --output: #9c9a92;
+  --user: #a8a69e; --user-bg: #262624; --border: #55534d; --scroll: #45443f; --press: #3a3935;
+  --claude: #d77757; --shimmer: #eb9f7f; --suggestion: #b1b9f9;
+  --success: #4eba65; --error: #ff8a8a; --warning: #ffc107;
+  --removed: #f2b8bd; --removed-bg: #4a1d22; --added: #b9e6c3; --added-bg: #1d3f27;
+  --accept: #af87ff; --plan: #48968c; --bash: #fd5db1; --bash-bg: #2d2430;
+  --meter: #b1b9f9; --meter-bg: #3a3935;
+}
+.cc[data-theme="light"], .cc[data-theme="light-daltonized"] {
+  color-scheme: light;
+  --bg: #fdfdfc; --fg: #1f1e1b; --inactive: #6b6962; --subtle: #8f8d85; --output: #5c5a53;
+  --user: #4a4842; --user-bg: #f0f0ee; --border: #b9b7ae; --scroll: #cfcdc5; --press: #deddd7;
+  --claude: #c4623f; --shimmer: #f59575; --suggestion: #4a5cdb;
+  --success: #2c7a39; --error: #ab2b3f; --warning: #8a6116;
+  --removed: #7a1c28; --removed-bg: #ffdce0; --added: #1c5b2a; --added-bg: #d7f5dd;
+  --accept: #8700ff; --plan: #006666; --bash: #d1006e; --bash-bg: #faeef4;
+  --meter: #4a5cdb; --meter-bg: #deddd7;
+}
+.cc[data-theme="dark-daltonized"] {
+  --success: #3399ff; --error: #ff8a8a; --warning: #ffcc00; --accept: #af87ff; --plan: #669999;
+  --removed: #ffc9c9; --removed-bg: #660000; --added: #c9e2ff; --added-bg: #00264d;
+}
+.cc[data-theme="light-daltonized"] {
+  --success: #006699; --error: #b30000; --warning: #8a5a00; --plan: #336666;
+  --removed: #7a0000; --removed-bg: #ffdcdc; --added: #003d66; --added-bg: #d6ebff;
+}
+.cc[data-theme="dark-ansi"] {
+  --bg: #000000; --fg: #ffffff; --inactive: #c0c0c0; --subtle: #808080; --output: #c0c0c0;
+  --user: #ffffff; --user-bg: #303030; --border: #808080;
+  --claude: #ff5555; --shimmer: #ffff55; --suggestion: #7f7fff;
+  --success: #55ff55; --error: #ff5555; --warning: #ffff55;
+  --removed: #ffffff; --removed-bg: #800000; --added: #ffffff; --added-bg: #006400;
+  --accept: #ff55ff; --plan: #55ffff; --bash: #ff55ff; --meter: #7f7fff; --meter-bg: #404040;
+}
+.cc[data-theme="light-ansi"] {
+  color-scheme: light;
+  --bg: #ffffff; --fg: #000000; --inactive: #595959; --subtle: #808080; --output: #404040;
+  --user: #000000; --user-bg: #e5e5e5; --border: #808080; --scroll: #c0c0c0; --press: #d0d0d0;
+  --claude: #a00000; --shimmer: #ff5555; --suggestion: #0000a0;
+  --success: #006400; --error: #a00000; --warning: #7a5c00;
+  --removed: #000000; --removed-bg: #ffb3b3; --added: #000000; --added-bg: #b3ffb3;
+  --accept: #800080; --plan: #006b6b; --bash: #800080; --bash-bg: #f2e6f2;
+  --meter: #0000a0; --meter-bg: #d0d0d0;
+}

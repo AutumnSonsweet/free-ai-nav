@@ -1,0 +1,79 @@
+/* The chat page: one skin fills the window. What the skins share: menus, saved-chat rows, the
+   drawer's scrim and passing notices, in each skin's colours through its --menu-* variables. */
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { display: flex; flex-direction: column; }
+#stage { flex: 1; min-height: 0; }
+
+.menu { position: fixed; z-index: 50; min-width: 168px; max-width: calc(100vw - 16px); padding: 6px; border-radius: var(--menu-radius, 12px); background: var(--menu-bg, #fff); color: var(--menu-ink, #111); box-shadow: 0 8px 28px rgba(0, 0, 0, .16), 0 0 0 1px var(--menu-line, rgba(0, 0, 0, .08)); font-size: 14px; line-height: 20px; }
+.menu button { display: flex; align-items: center; gap: 8px; width: 100%; height: 36px; padding: 0 10px; border: 0; border-radius: calc(var(--menu-radius, 12px) - 4px); background: transparent; color: inherit; font: inherit; text-align: left; white-space: nowrap; cursor: pointer; }
+.menu button:hover, .menu button:focus-visible { background: var(--menu-hover, rgba(0, 0, 0, .06)); outline: 0; }
+.menu .danger { color: var(--menu-danger, rgb(198, 40, 40)); }
+.menu .on::after { content: "✓"; margin-left: auto; padding-left: 16px; }
+.menu .tag { margin-left: auto; padding-left: 16px; font-size: 12px; opacity: .6; }
+.menu .on:has(.tag)::after { margin-left: 0; }
+
+.sl-row { display: flex; align-items: center; gap: 4px; }
+.sl-t { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.sl-more { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 24px; height: 24px; margin-right: -4px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: inherit; opacity: 0; cursor: pointer; }
+.sl-row:hover .sl-more, .sl-row:focus-within .sl-more, .sl-row.cur .sl-more { opacity: .7; }
+.sl-row .sl-more:hover, .sl-row .sl-more:focus-visible { opacity: 1; background: rgba(127, 127, 127, .18); outline: 0; }
+@media (hover: none) { .sl-more { opacity: .7; } }
+.sl-edit { flex: 1; min-width: 0; height: 26px; padding: 0 6px; border: 1px solid currentColor; border-radius: 6px; background: transparent; color: inherit; font: inherit; outline: 0; }
+
+/* Behind the sidebar drawn as a drawer */
+.scrim { display: none; position: absolute; inset: 0; z-index: 30; background: rgba(0, 0, 0, .4); }
+.side-open .scrim { display: block; }
+/* The drawer rules of every skin are more specific; this must win over all of them. */
+/* biome-ignore lint/complexity/noImportantStyles: see above */
+@media (prefers-reduced-motion: reduce) { .app > aside { transition: none !important; } }
+
+/* A handle that drags a panel's width: a line shows on hover and while dragging (chatgpt.com's
+   is 16px wide on the edge, the line 1px, transparent → 25% ink → transparent, opacity in .15s).
+   The skin places it and sets --rs-w and --rs-line. */
+.rs { position: absolute; z-index: 25; top: 0; bottom: 0; width: var(--rs-w, 16px); cursor: col-resize; touch-action: none; outline: 0; }
+.rs::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: linear-gradient(transparent, var(--rs-line, rgba(0, 0, 0, .25)), transparent); opacity: 0; transition: opacity .15s; }
+.rs:hover::after, .rs:focus-visible::after, .resizing .rs::after { opacity: 1; }
+.resizing, .resizing * { cursor: col-resize; user-select: none; }
+.resizing aside, .resizing aside * { transition: none; }
+@media (prefers-reduced-motion: reduce) { .rs::after { transition: none; } }
+
+/* Chats will not be kept; a copy that did not go through */
+.unsaved { flex-shrink: 0; align-self: center; box-sizing: border-box; max-width: calc(100% - 24px); margin: 4px auto 8px; padding: 8px 14px; border-radius: 10px; background: rgba(234, 160, 30, .16); font-size: 13px; line-height: 18px; text-align: center; }
+.toast { position: absolute; z-index: 60; left: 50%; bottom: 96px; transform: translateX(-50%); max-width: calc(100% - 32px); padding: 8px 14px; border-radius: 10px; background: var(--menu-bg, #fff); color: var(--menu-ink, #111); box-shadow: 0 8px 28px rgba(0, 0, 0, .16), 0 0 0 1px var(--menu-line, rgba(0, 0, 0, .08)); font-size: 14px; line-height: 20px; }
+
+/* The sidebar's search: a box over the page, a phone's whole screen; the skin sets --sd-* (size,
+   grey text) and --menu-*. */
+.sd-back { position: absolute; inset: 0; z-index: 70; display: flex; justify-content: center; align-items: flex-start; padding: min(12vh, 96px) 16px 16px; background: var(--sd-scrim, rgba(0, 0, 0, .3)); }
+.sd { display: flex; flex-direction: column; width: min(var(--sd-width, 680px), 100%); max-height: min(var(--sd-height, 520px), 100%); overflow: hidden; border-radius: var(--menu-radius, 16px); background: var(--menu-bg, #fff); color: var(--menu-ink, #111); box-shadow: 0 12px 40px rgba(0, 0, 0, .2), 0 0 0 1px var(--menu-line, rgba(0, 0, 0, .08)); font-size: 14px; line-height: 20px; }
+.sd-head { display: flex; align-items: center; gap: 10px; flex-shrink: 0; height: 56px; padding: 0 10px 0 16px; border-bottom: 1px solid var(--menu-line, rgba(0, 0, 0, .08)); }
+.sd-glass { display: inline-flex; flex-shrink: 0; color: var(--sd-dim, inherit); }
+.sd-input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; font-size: 16px; }
+.sd-input::-webkit-search-cancel-button { display: none; }
+.sd-input::placeholder { color: var(--sd-dim, inherit); opacity: 1; }
+.sd-close { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: inherit; opacity: .7; cursor: pointer; }
+.sd-close:hover, .sd-close:focus-visible { opacity: 1; background: var(--menu-hover, rgba(0, 0, 0, .06)); outline: 0; }
+.sd-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 6px; }
+.sd-sec { padding: 12px 10px 4px; color: var(--sd-dim, inherit); font-size: 12px; line-height: 16px; }
+.sd-row { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 8px 10px; border-radius: calc(var(--menu-radius, 16px) - 6px); cursor: pointer; }
+.sd-row.on { background: var(--menu-hover, rgba(0, 0, 0, .06)); }
+.sd-ico { display: inline-flex; flex-shrink: 0; opacity: .75; }
+.sd-text { flex: 1; min-width: 0; }
+.sd-title, .sd-snip { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.sd-snip { margin-top: 2px; color: var(--sd-dim, inherit); font-size: 13px; line-height: 18px; }
+.sd-snip mark { background: transparent; color: var(--menu-ink, #111); font-weight: 600; }
+.sd-row.cur .sd-title { font-weight: 600; }
+.sd-ago { flex-shrink: 0; color: var(--sd-dim, inherit); font-size: 12px; }
+.sd-none { padding: 28px 10px; color: var(--sd-dim, inherit); text-align: center; }
+@media (max-width: 599px) {
+  .sd-back { padding: 0; }
+  .sd { width: 100%; max-height: none; height: 100%; border-radius: 0; box-shadow: none; }
+}
+/* A plain reply, and the numbers in it */
+.reply p { margin: 0 0 12px; }
+.reply p:last-child { margin: 0; }
+a.tel { color: inherit; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+/* ‹ 1/2 › under an answer given more than once */
+.pager { display: inline-flex; align-items: center; }
+.pager button:disabled { opacity: .35; cursor: default; }
+.pager-n { min-width: 24px; font-size: 13px; line-height: 20px; text-align: center; font-variant-numeric: tabular-nums; }
