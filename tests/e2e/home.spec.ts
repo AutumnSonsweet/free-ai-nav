@@ -104,10 +104,31 @@ for (const path of [
     expect(await page.locator('body').innerText()).not.toMatch(
       /登录|注册账号|Sign in|Log in|API Key：|密码/,
     );
-    const elsewhere = await page.evaluate(() =>
-      [...document.querySelectorAll('[href], [src]')]
-        .map((e) => (e as HTMLAnchorElement).href || (e as HTMLImageElement).src)
-        .filter((url) => !url.startsWith('data:') && new URL(url).origin !== location.origin),
+    // The preview origin is local, but search metadata must point to the public pages.
+    const base = 'https://autumnsonsweet.github.io/free-ai-nav/';
+    const seo = 'head > link[rel="canonical"], head > link[rel="alternate"][hreflang]';
+    const metadata = await page
+      .locator(seo)
+      .evaluateAll((links) =>
+        links.map((link) => [link.getAttribute('hreflang'), link.getAttribute('href')]),
+      );
+    expect(metadata).toEqual(
+      path.includes('chat.html')
+        ? []
+        : [
+            [null, path.includes('en/') ? base + 'en/' : base],
+            ['zh-CN', base],
+            ['en', base + 'en/'],
+            ['x-default', base],
+          ],
+    );
+    const elsewhere = await page.evaluate(
+      (selector) =>
+        [...document.querySelectorAll('[href], [src]')]
+          .filter((e) => !e.matches(selector))
+          .map((e) => (e as HTMLAnchorElement).href || (e as HTMLImageElement).src)
+          .filter((url) => !url.startsWith('data:') && new URL(url).origin !== location.origin),
+      seo,
     );
     expect(elsewhere.filter((url) => url !== CODE)).toEqual([]);
     expect(problems).toEqual([]);
